@@ -1,7 +1,7 @@
 # deemix (Hardened Docker Image)
 
 [![Build and Publish Docker Image](https://github.com/RazorDarkAMG/deemix/actions/workflows/docker.yml/badge.svg)](https://github.com/RazorDarkAMG/deemix/actions/workflows/docker.yml)
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/razoramg)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=flat&logo=ko-fi&logoColor=white)](https://ko-fi.com/razoramg)
 
 A clean, hardened, non-root (`1000:100`) multi-stage Docker build of [bambanah/deemix](https://github.com/bambanah/deemix) based on up-to-date `node:lts-alpine`, with patched Node.js dependencies and automated Trivy vulnerability scanning.
 
