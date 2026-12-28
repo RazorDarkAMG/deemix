@@ -3,7 +3,7 @@ services:
     image: ghcr.io/razordarkamg/deemix:latest
     container_name: deemix
     restart: unless-stopped
-    user: "1000:1000" # e.g. 1000:100 for OpenMediaVault
+    user: "1000:1000"
     ports:
       - "6595:6595"
     environment:
