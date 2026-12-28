@@ -23,10 +23,11 @@ rootPkg.pnpm.overrides = {
 	"cross-spawn": ">=7.1.0",
 	"form-data": ">=4.0.4",
 	"shell-quote": ">=1.9.0",
+	cookie: "^0.7.2",
+	"on-headers": "^1.1.0",
 	// Additional transitive CVE remediations
 	"brace-expansion@<1.1.12": ">=1.1.12",
 	"brace-expansion@>=2.0.0 <2.0.2": ">=2.0.2",
-	"cookie@<0.7.2": ">=0.7.2",
 	"path-to-regexp@<0.1.12": ">=0.1.12",
 	"qs@<6.14.1": ">=6.14.1",
 	"minimatch@<3.1.2": ">=3.1.2",

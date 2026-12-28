@@ -55,6 +55,38 @@ jobs:
           echo "CLI check:"
           docker run --rm --entrypoint deemix "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:test" --help | head -n 5
 
+          echo "Verify patched cookie (>=0.7.0) and on-headers (>=1.1.0):"
+          docker run --rm --entrypoint node "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:test" -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const found = { cookie: [], "on-headers": [] };
+            function walk(dir) {
+              for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, ent.name);
+                if (ent.isDirectory()) {
+                  if (ent.name === "cookie" || ent.name === "on-headers") {
+                    const pj = path.join(full, "package.json");
+                    if (fs.existsSync(pj)) {
+                      const v = JSON.parse(fs.readFileSync(pj, "utf8")).version;
+                      found[ent.name].push({ path: full, version: v });
+                    }
+                  }
+                  walk(full);
+                }
+              }
+            }
+            walk("/app/webui/node_modules");
+            console.log(JSON.stringify(found, null, 2));
+            const cmp = (a, b) => {
+              const pa = a.split(".").map(Number), pb = b.split(".").map(Number);
+              for (let i = 0; i < 3; i++) if ((pa[i]||0) !== (pb[i]||0)) return (pa[i]||0) - (pb[i]||0);
+              return 0;
+            };
+            if (!found.cookie.length || !found["on-headers"].length) process.exit(1);
+            for (const x of found.cookie) if (cmp(x.version, "0.7.0") < 0) throw new Error("Unpatched cookie: " + x.version);
+            for (const x of found["on-headers"]) if (cmp(x.version, "1.1.0") < 0) throw new Error("Unpatched on-headers: " + x.version);
+          '
+
           echo "Server startup smoke test:"
           CID=$(docker run -d -p 16595:6595 "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:test")
           trap 'docker rm -f "$CID" >/dev/null 2>&1 || true' EXIT
