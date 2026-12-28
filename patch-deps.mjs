@@ -11,13 +11,7 @@ function writeJson(filePath, data) {
 	writeFileSync(filePath, JSON.stringify(data, null, 2) + "\n", "utf8");
 }
 
-// 1. Patch root package.json with security overrides
-const rootPkgPath = join(rootDir, "package.json");
-const rootPkg = readJson(rootPkgPath);
-
-rootPkg.pnpm = rootPkg.pnpm || {};
-rootPkg.pnpm.overrides = {
-	...(rootPkg.pnpm.overrides || {}),
+const overrides = {
 	// Requested security overrides
 	vite: ">=7.3.8",
 	"cross-spawn": ">=7.1.0",
@@ -37,7 +31,29 @@ rootPkg.pnpm.overrides = {
 	"undici@<6.21.2": ">=6.21.2",
 };
 
+// 1. Patch root package.json and pnpm-workspace.yaml (pnpm v11 reads overrides from pnpm-workspace.yaml)
+const rootPkgPath = join(rootDir, "package.json");
+const rootPkg = readJson(rootPkgPath);
+
+rootPkg.pnpm = rootPkg.pnpm || {};
+rootPkg.pnpm.overrides = {
+	...(rootPkg.pnpm.overrides || {}),
+	...overrides,
+};
+
 writeJson(rootPkgPath, rootPkg);
+
+const workspaceYamlPath = join(rootDir, "pnpm-workspace.yaml");
+if (existsSync(workspaceYamlPath)) {
+	let yaml = readFileSync(workspaceYamlPath, "utf8").trimEnd();
+	const overridesBlock =
+		"\n\noverrides:\n" +
+		Object.entries(overrides)
+			.map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`)
+			.join("\n") +
+		"\n";
+	writeFileSync(workspaceYamlPath, yaml + overridesBlock, "utf8");
+}
 
 // 2. Patch packages/webui/package.json
 const webuiPkgPath = join(rootDir, "packages/webui/package.json");
@@ -48,9 +64,15 @@ if (webuiPkg.devDependencies?.vite) {
 	webuiPkg.devDependencies.vite = ">=7.3.8";
 }
 
-// Ensure express is patched to latest 4.x
+// Ensure express, cookie-parser, and express-session are patched to latest compatible versions
 if (webuiPkg.dependencies?.express) {
 	webuiPkg.dependencies.express = "^4.21.2";
+}
+if (webuiPkg.dependencies?.["cookie-parser"]) {
+	webuiPkg.dependencies["cookie-parser"] = "^1.4.7";
+}
+if (webuiPkg.dependencies?.["express-session"]) {
+	webuiPkg.dependencies["express-session"] = "^1.18.2";
 }
 
 // Move client-only build dependencies out of runtime dependencies so `pnpm deploy --prod`
