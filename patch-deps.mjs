@@ -12,11 +12,11 @@ function writeJson(filePath, data) {
 }
 
 const overrides = {
-	// Requested security overrides
-	vite: ">=7.3.8",
-	"cross-spawn": ">=7.1.0",
-	"form-data": ">=4.0.4",
-	"shell-quote": ">=1.9.0",
+	// Requested security overrides (semver-compatible major ranges)
+	vite: "^7.3.8",
+	"cross-spawn": "^7.1.0",
+	"form-data": "^4.0.4",
+	"shell-quote": "^1.9.0",
 	cookie: "^0.7.2",
 	"on-headers": "^1.1.0",
 	// Additional transitive CVE remediations
@@ -31,21 +31,10 @@ const overrides = {
 	"undici@<6.21.2": ">=6.21.2",
 };
 
-// 1. Patch root package.json and pnpm-workspace.yaml (pnpm v11 reads overrides from pnpm-workspace.yaml)
-const rootPkgPath = join(rootDir, "package.json");
-const rootPkg = readJson(rootPkgPath);
-
-rootPkg.pnpm = rootPkg.pnpm || {};
-rootPkg.pnpm.overrides = {
-	...(rootPkg.pnpm.overrides || {}),
-	...overrides,
-};
-
-writeJson(rootPkgPath, rootPkg);
-
+// 1. Write overrides to pnpm-workspace.yaml (pnpm v11 reads overrides from pnpm-workspace.yaml)
 const workspaceYamlPath = join(rootDir, "pnpm-workspace.yaml");
 if (existsSync(workspaceYamlPath)) {
-	let yaml = readFileSync(workspaceYamlPath, "utf8").trimEnd();
+	const yaml = readFileSync(workspaceYamlPath, "utf8").trimEnd();
 	const overridesBlock =
 		"\n\noverrides:\n" +
 		Object.entries(overrides)
