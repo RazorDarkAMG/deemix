@@ -13,7 +13,7 @@ ENV PATH="$PNPM_HOME/bin:$PATH"
 
 RUN apk upgrade --no-cache \
 	&& apk add --no-cache git python3 make g++ \
-	&& corepack enable
+	&& npm install -g pnpm
 
 WORKDIR /src
 
