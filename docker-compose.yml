@@ -1,0 +1,14 @@
+services:
+  deemix:
+    image: ghcr.io/razordarkamg/deemix:latest
+    container_name: deemix
+    restart: unless-stopped
+    user: "1000:100"
+    ports:
+      - "6595:6595"
+    environment:
+      - DEEMIX_SINGLE_USER=true
+      - DEEMIX_HOST=0.0.0.0
+    volumes:
+      - ./config:/config
+      - ./downloads:/downloads
